@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>思考ルート診断｜理解×説明の4タイプ</title>
+<style>
+:root{--paper:#F6F4EE;--ink:#121316;--lime:#D9F94E;--muted:#565850;--line:#c6c5bc;--g:clamp(18px,5vw,64px)}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure{margin:0}
+body{font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.7}
+button,a{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{background:none;border:0;padding:0}
+button,a{min-height:48px}
+a{text-decoration:none}
+:focus-visible{outline:3px solid #3471cd;outline-offset:4px}
+[tabindex="-1"]:focus{outline:0}
+[hidden]{display:none!important}
+.wrap{width:min(1120px,100% - 2 * var(--g));margin:auto}
+.mono,.brand,.num{font-family:"Helvetica Neue",Arial,sans-serif;font-weight:700;line-height:1.2}
+.mono{font-size:11px;letter-spacing:.13em}
+header{height:73px;border-bottom:2px solid;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:11px;font-size:14px;letter-spacing:.02em}
+.logo{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:26px;height:26px;background:var(--ink);padding:3px}
+.logo:before,.logo:after{content:"";background:var(--lime);border-radius:50%;height:9px}
+.logo:after{align-self:end;border-radius:0;background:linear-gradient(var(--paper) 22%,transparent 22% 39%,var(--paper) 39% 61%,transparent 61% 78%,var(--paper) 78%)}
+header .mono{font-size:10px;color:var(--muted)}
+main{padding:clamp(32px,6vw,74px) 0}
+.home{display:grid;grid-template-columns:1fr 1.03fr;column-gap:5%;align-items:center}
+.intro{align-self:end}
+h1,.type-title{font-size:clamp(40px,5.3vw,72px);line-height:1.18;font-weight:900;letter-spacing:-.055em}
+.lead{font-weight:700;font-size:clamp(16px,1.6vw,21px);line-height:1.75;margin-top:22px;letter-spacing:.01em}
+.lead span,.nowrap{display:inline-block}
+.art{grid-area:1/2/3/3;position:relative;background:var(--ink);color:var(--paper);min-height:420px;align-self:stretch;display:grid;grid-template-rows:auto 1fr;padding:30px 7% 22px;isolation:isolate}
+.art:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle,#ffffff30 .8px,transparent 1px) center/18px 18px}
+.legend{display:flex;justify-content:space-between;font-size:14px;font-weight:700;align-items:center}
+.legend span{display:flex;align-items:center;gap:9px}
+.legend .mono{color:var(--lime);font-size:11px}
+.drawing{position:relative}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.launch{align-self:start;margin-top:22px}
+.note{color:var(--muted);font-size:13px;margin-bottom:25px}
+.cta,.action{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 18px;font-size:15px;font-weight:700;border:1.5px solid var(--ink);line-height:1.5;text-align:center}
+.cta{background:var(--lime);min-height:72px;width:100%;justify-content:space-between;padding:15px 24px;font-size:20px;letter-spacing:.01em;border:2px solid}
+.cta small{font-size:.73em}
+.arrow{display:inline-block;width:24px;height:2px;background:currentColor;position:relative;flex:none}
+.arrow:after{content:"";width:10px;height:10px;position:absolute;right:0;top:50%;border:solid;border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
+.link{display:flex;align-items:center;justify-content:center;gap:12px;font-size:14px;font-weight:700}
+.link{margin:8px auto 0}
+.plus{display:inline-block;position:relative;width:14px;height:2px;background:currentColor;flex:0 0 auto}
+.plus:before{content:"";position:absolute;inset:0;background:currentColor;transform:rotate(90deg)}
+[aria-expanded=true] .plus:before{display:none}
+footer{border-top:1px solid var(--ink);display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding:20px 0 28px;color:var(--muted);font-size:12px}
+footer small{font:600 12px/1.5 "Helvetica Neue",Arial,sans-serif;white-space:nowrap;color:var(--ink)}
+.quiz{max-width:760px;margin:auto}
+.progress{display:flex;align-items:center;gap:20px}
+.progress .num{font-size:22px;white-space:nowrap}
+.steps{display:flex;gap:5px;flex:1}
+.steps span{height:8px;background:#dddcd4;flex:1}
+.steps .past{background:var(--ink)}
+.steps .current{background:var(--lime);border:1px solid var(--ink)}
+.kicker{display:flex;gap:10px;align-items:center;margin:40px 0 12px;font-size:14px;font-weight:700}
+.kicker .mono,.tag{display:inline-block;background:var(--ink);color:var(--lime);padding:7px 10px}
+.prompt{font-size:clamp(26px,3vw,39px);font-weight:800;letter-spacing:-.025em;line-height:1.5;text-wrap:balance}
+.cards{display:grid;gap:12px;margin:30px 0 12px}
+.answer{display:flex;align-items:center;gap:18px;border:1.5px solid var(--ink);text-align:left;min-height:96px;padding:18px 22px;font-size:20px;line-height:1.55;font-weight:700}
+.answer .num{display:grid;place-items:center;border:1px solid;width:38px;height:38px;flex:none;font-size:18px}
+.answer .arrow{margin-left:auto;width:18px}
+.answer[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink);background:#ebf7b6}
+.back{display:flex;gap:12px;align-items:center;font-size:14px;font-weight:700}
+.back .arrow{transform:rotate(180deg);width:16px}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center}
+#result{margin-top:-24px}
+.tag{font-size:12px;letter-spacing:.12em;margin-bottom:18px}
+.type-title{font-size:clamp(40px,4.3vw,57px);line-height:1.22;letter-spacing:-.04em}
+.type-title.long{font-size:clamp(34px,3.9vw,50px)}
+.type-title span{display:inline-block}
+.route{display:inline-block;background:var(--lime);font-size:19px;font-weight:800;padding:3px 10px;margin:19px 0 16px}
+.scores{display:grid;gap:8px;max-width:390px}
+.score{display:flex;align-items:center;gap:14px;font-size:15px;font-weight:600}
+.score .num{font-size:17px;letter-spacing:.04em}
+.bars{display:flex;gap:4px;margin-left:auto}
+.bars i{width:20px;height:9px;background:#d4d3ca}
+.bars .on{background:var(--ink)}
+.matrix{background:var(--ink);color:var(--paper);padding:22px 24px 24px}
+.matrix figcaption{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.figure-title{font-size:16px;font-weight:700}
+.key{display:flex;align-items:center;gap:6px;font-size:12px}
+.key:before{content:"";border-radius:100%;width:9px;height:9px;background:var(--lime)}
+.grid{display:grid;grid-template-columns:auto 1fr 1fr;gap:5px;align-items:stretch;font-size:13px;font-weight:600;text-align:center}
+.axis{padding:4px 0;align-self:center}
+.row-label{text-align:left;padding-right:12px}
+.cell{display:flex;flex-direction:column;text-align:left;justify-content:space-between;gap:14px;background:#2a2b2e;min-height:99px;padding:13px;font-size:15px;line-height:1.35;font-weight:700}
+.cell.active{background:var(--lime);color:var(--ink)}
+.cell .mono{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.symbols{display:flex;align-items:center;gap:5px}
+.symbols:before,.symbols:after{content:"";width:13px;height:13px;background:currentColor;border-radius:50%}
+.symbols[data-in=w]:before,.symbols[data-out=w]:after{border-radius:0;background:linear-gradient(currentColor 20%,transparent 20% 40%,currentColor 40% 60%,transparent 60% 80%,currentColor 80%)}
+.symbols i{width:9px;height:1px;background:currentColor}
+.tips{display:grid;grid-template-columns:repeat(3,1fr);margin:34px 0 22px;border:1px solid var(--ink)}
+.tip{padding:20px 22px}
+.tip+.tip{border-left:1px solid var(--ink)}
+.tip:last-child{background:var(--ink);color:var(--paper)}
+.tip:last-child h3{color:var(--lime)}
+.tip h3{font-size:16px;line-height:1.55;margin-bottom:9px}
+.tip p,.item p{font-size:15px;line-height:1.8}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.action:first-child{background:var(--lime)}
+.action:last-child{background:var(--ink);color:var(--paper)}
+.manual{width:100%;font:inherit;min-height:130px;margin-top:12px}
+#types{margin-top:32px;border-top:2px solid;padding-top:20px}
+#types h2{font-size:23px}
+.comparison{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.item{padding:20px 0;border-bottom:1px solid var(--line)}
+.item h3{font-size:18px;display:flex;align-items:center;gap:10px}
+.item .mono{font-size:12px;background:var(--ink);color:var(--lime);padding:5px}
+.item b{font-size:14px;display:inline-block;margin:6px 0 4px}
+@media(hover:hover){
+ .action:hover,.cta:hover,.answer:hover{background:var(--ink);color:var(--lime)}
+ .action:last-child:hover{background:var(--lime);color:var(--ink)}
+ .link:hover,.back:hover{text-decoration:underline;text-underline-offset:5px}
+}
+button:active,a:active{transform:translateY(1px)}
+@media(max-width:1000px){
+ .cell{font-size:13px;padding:10px}
+ .matrix{padding:18px}
+ .row-label{padding-right:5px}
+ .actions{grid-template-columns:1fr 1fr}
+ .cta{font-size:17px;padding:14px}
+ .tip{padding:17px}
+ .art{min-height:365px}
+ .results{gap:3%}
+}
+@media(max-width:780px){
+ .wrap{max-width:550px}
+ header{height:62px}
+ .brand{font-size:12px;gap:8px}
+ header .mono{font-size:9px}
+ main{padding:32px 0 26px}
+ .home,.results,.comparison,.tips{display:block}
+ h1{font-size:clamp(36px,12.15vw,63px);letter-spacing:-.06em}
+ .lead{font-size:clamp(14px,4.1vw,19px);margin-top:14px;line-height:1.75}
+ .art{margin-top:23px;min-height:0;aspect-ratio:1.61;padding:16px 21px 12px}
+ .legend{font-size:13px}
+ .legend .mono{font-size:10px}
+ .launch{margin-top:18px}
+ .note{font-size:12px;margin:0 0 18px;line-height:1.8}
+ .cta{min-height:65px;font-size:clamp(15px,4.6vw,20px);padding:14px 17px}
+ footer{display:block;padding:17px 0 24px;font-size:11px;line-height:1.8}
+ footer small{display:block;margin-top:12px}
+ .progress{gap:14px}
+ .kicker{margin-top:32px}
+ .prompt{min-height:3em;text-wrap:wrap}
+ .prompt span{display:block}
+ .cards{margin-top:22px}
+ .answer{min-height:98px;font-size:17px;gap:12px;padding:15px}
+ .answer .num{width:30px;height:30px;font-size:15px}
+ #result{margin-top:-5px}
+ .tag{margin-bottom:14px;font-size:11px}
+ .type-title{font-size:clamp(28px,9.1vw,45px)}
+ .type-title.long{font-size:clamp(25px,8.5vw,43px)}
+ .route{font-size:17px;margin:14px 0}
+ .scores{gap:5px;max-width:none}
+ .score{font-size:14px}
+ .matrix{margin-top:22px;padding:16px}
+ .matrix figcaption{margin-bottom:8px}
+ .cell{min-height:81px;font-size:clamp(11px,3.15vw,15px);letter-spacing:-.03em;gap:10px;padding:10px 8px}
+ .cell .mono{font-size:11px}
+ .grid{font-size:12px;gap:4px}
+ .tips{margin:20px 0 16px}
+ .tip+.tip{border-left:0;border-top:1px solid var(--ink)}
+ .tip h3{margin-bottom:5px}
+ .actions{gap:8px}
+ .action{font-size:14px;padding:12px 5px;min-height:54px}
+ .action:nth-child(2){font-size:13px}
+ .item h3{font-size:17px}
+}
+@media(max-width:370px){
+ .action{font-size:12px!important}
+ .cell{padding:8px 5px}
+ .matrix{padding:12px}
+ .row-label{padding-right:1px}
+ .grid{font-size:11px}
+ .score{gap:8px}
+ .cta .arrow{width:18px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand"><i class="logo" aria-hidden="true"></i>ACO PARADISE / CHAOS LLC</div><span class="mono">SELF CHECK</span></header>
+<main>
+<section id="home" class="home">
+ <div class="intro">
+  <h1 tabindex="-1">思考ルート診断</h1>
+  <p class="lead"><span>理解するとき（インプット）</span>×<br><span>説明するとき（アウトプット）</span>の<span>4タイプを30秒でチェック</span></p>
+ </div>
+ <figure class="art" aria-label="理解と説明で、図と言葉を組み合わせる4通りのルート">
+  <figcaption class="legend"><span>理解 <b class="mono">INPUT</b></span><span><b class="mono">OUTPUT</b> 説明</span></figcaption>
+  <div class="drawing"><canvas aria-hidden="true"></canvas></div>
+ </figure>
+ <div class="launch">
+  <p class="note">認知心理学の二重符号化理論<span class="nowrap">（言語ルート×イメージルート）</span><span class="nowrap">をヒントに、理解と説明の傾向を探ります。</span></p>
+  <button class="cta" id="start"><span>診断をはじめる<small>（全6問・約30秒）</small></span><i class="arrow" aria-hidden="true"></i></button>
+  <button class="link" id="preview" aria-controls="types" aria-expanded="false"><i class="plus" aria-hidden="true"></i><span>4タイプ一覧を先に見る</span></button>
+ </div>
+</section>
+<section hidden id="quiz" class="quiz">
+ <div class="progress"><div class="steps" aria-hidden="true"></div><span class="num" id="count"></span></div>
+ <div class="kicker"><span class="mono" id="axis"></span><span id="scene"></span></div>
+ <h2 class="prompt" tabindex="-1"></h2>
+ <div class="cards"></div>
+ <button class="back" id="back"><i class="arrow" aria-hidden="true"></i><span></span></button>
+</section>
+<section hidden id="result">
+ <div class="results">
+  <div>
+   <div class="mono tag"></div>
+   <h2 class="type-title" tabindex="-1"></h2>
+   <div class="route"></div>
+   <div class="scores"></div>
+  </div>
+  <figure class="matrix">
+   <figcaption><span class="figure-title">理解 × 説明の4タイプ</span><span class="key">今回の結果</span></figcaption>
+   <div class="grid"></div>
+  </figure>
+ </div>
+ <div class="tips"></div>
+ <div class="actions">
+  <a id="share" class="action" target="_blank" rel="noopener noreferrer">結果をXでシェア</a>
+  <button class="action" id="copy" aria-live="polite">結果テキストをコピー</button>
+  <button class="action" id="compare" aria-expanded="false" aria-controls="types">4タイプ一覧を見る</button>
+  <button class="action" id="again">もう1回診断する</button>
+ </div>
+ <textarea id="copy-text" class="manual" hidden readonly aria-label="コピー用の結果テキスト"></textarea>
+ <button class="back" id="revise"><i class="arrow" aria-hidden="true"></i>最後の回答を見直す</button>
+</section>
+<section id="types" hidden>
+ <h2 tabindex="-1">4タイプ一覧</h2>
+ <div class="comparison"></div>
+ <button class="link" id="close">一覧を閉じる</button>
+</section>
+<noscript>診断を始めるには、ブラウザでJavaScriptを有効にしてください。</noscript>
+</main>
+<footer><p>※心理学の「二重符号化理論（言語ルート×イメージルート）」をベースにした簡易セルフチェックです。医学的・専門的診断ではありません。</p><small>Created by ACO / © CHAOS LLC</small></footer>
+</div>
+<script>
+'use strict';
+const $ = selector => document.querySelector(selector);
+const questions = [
+  ['i','はじめて使うアプリ、|どうやって使い方覚える？','画面つきの動画や図を見る','文字や箇条書きの手順を読む','v'],
+  ['o','新しい企画を|同僚に伝えるなら？','何をしたいか、言葉で説明する','完成イメージをざっくり描く','w'],
+  ['i','AIの回答がややこしい。|どう頼み直す？','「要点を3行にまとめて」','「図やイメージで関係を見せて」','w'],
+  ['o','作業を引き継ぐとき、|最初にするのは？','実際の手順をやって見せる','やることを順番に書き出す','v'],
+  ['i','初めて行くお店。|道を覚えやすいのは？','お店の写真や近くの建物など、目印になるものを検索する','「駅を出て右」と道順を読む','v'],
+  ['o','考えがごちゃごちゃ。|話す前にどう整理する？','言いたいことを箇条書きにする','単語などを付箋にして、グループ分けする','w']
+];
+const types = {
+  vw:['01','イメージ翻訳','見てつかんだ全体像を、相手がたどれる言葉に変えられます。操作の実演にひと言ずつ説明を添えると、その強みが生きます。',
+    '頭に浮かんでいる景色を、相手はまだ見ていないかも。最初に「右上の青い枠を見て」と、見る場所をそろえてみましょう。',
+    '共有してもよいスクリーンショットを添えて「初めて使う人向けに、押す場所と操作を1行ずつ書いて」と頼んでみましょう。','見てつかんで、言葉で届ける。'],
+  wv:['02','構造ビジュアライズ','長い説明から大事なつながりを拾い、ひと目で見渡せる形にまとめられます。',
+    '矢印が「順番」なのか「担当」なのかで、読み方は変わります。線の上に「依頼」「確認」など動詞を添えると伝わります。',
+    '手順の文章を渡して「担当者ごとに列を分け、受け渡しを矢印で示して」と頼むと、引き継ぎ図の下書きになります。','読んでほどいて、図で見せる。'],
+  vv:['03','ビジュアル直感','配置や動きから違いをつかみ、実物やラフ画で完成形を共有できます。',
+    '見せるだけだと、どこが大切か迷う人もいます。変更前と変更後を並べて、違う部分をひとつだけ囲んでみましょう。',
+    '資料の構成に迷ったら「この内容を1枚に収める配置案を、文字だけの見取り図で2つ出して」と頼み、並べて比べてみましょう。','見てわかる、見せて伝わる。'],
+  ww:['04','ロジック整理','文章から前提や理由を拾い、筋道の通った説明に組み直せます。議事録や手順書で力を発揮しやすいタイプです。',
+    '前提から話すと、結論を待つ相手が迷うことも。まず「今日は日程を決めたいです」と、ゴールをひと言で伝えましょう。',
+    '下書きを渡して「結論・理由・次にすることを各1文にして。情報が足りない部分は質問にして」と頼むと、送る前に抜けを拾えます。','言葉で読み解き、順序立てて話す。']
+};
+const route = key => (key[0]==='v'?'図':'言葉')+'で理解 → '+(key[1]==='v'?'図':'言葉')+'で説明';
+const labels = ['強み','人とズレやすい点＆ラクになるコツ','このタイプに効くAIの使い方'];
+let index = 0, answers = [], shareText = '', copyTimer, trigger;
+function display(id) {
+  for (const page of ['home','quiz','result']) $('#'+page).hidden = page!==id;
+  $('#types').hidden = true;
+  for (const b of [$('#preview'),$('#compare')]) b.setAttribute('aria-expanded','false');
+  $('#compare').textContent='4タイプ一覧を見る';
+  $('#preview span').textContent='4タイプ一覧を先に見る';
+  $('#'+id+' [tabindex]').focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+function showQuestion() {
+  const [axis,prompt,a,b,first] = questions[index];
+  $('#count').textContent = (index+1)+' / 6';
+  $('.steps').innerHTML = questions.map((q,n)=>'<span class="'+(n<index?'past':n===index?'current':'')+'"></span>').join('');
+  $('#axis').textContent = axis==='i'?'INPUT':'OUTPUT';
+  $('#scene').textContent = axis==='i'?'理解するとき':'説明するとき';
+  $('.prompt').innerHTML = prompt.split('|').map(part=>'<span>'+part+'</span>').join('');
+  $('.prompt').setAttribute('aria-label','第'+(index+1)+'問。'+prompt.replace('|',''));
+  $('.cards').replaceChildren();
+  [a,b].forEach((text,n)=>{
+    const choice = n===0 ? first : first==='v'?'w':'v';
+    const button = document.createElement('button');
+    button.className='answer';
+    button.setAttribute('aria-pressed',answers[index]===choice);
+    button.innerHTML='<span class="num">'+(n?'B':'A')+'</span><span>'+text+'</span><i class="arrow" aria-hidden="true"></i>';
+    button.onclick=()=>{
+      answers[index++]=choice;
+      if(index===questions.length) showResult();
+      else showQuestion();
+    };
+    $('.cards').append(button);
+  });
+  $('#back span').textContent = index?'1つ前へ戻る':'最初の画面へ戻る';
+  display('quiz');
+}
+function restart() {
+  answers=[];index=0;shareText='';
+  clearTimeout(copyTimer);
+  $('#share').removeAttribute('href');
+  $('.manual').value='';
+  showQuestion();
+}
+$('#again').onclick=$('#start').onclick=restart;
+$('#back').onclick=()=>{if(index===0) display('home');else {index--;showQuestion()}};
+$('#revise').onclick=()=>{index=5;showQuestion()};
+function score(axis) {
+  const images=questions.reduce((sum,q,n)=>sum+Number(q[0]===axis && answers[n]==='v'),0);
+  return {code:images>=2?'v':'w',count:Math.max(images,3-images)};
+}
+function formatShare(key,url) {
+  return '私は「'+types[key][1]+'タイプ」！\n'+route(key)+'。'+types[key][5]+'\n#思考ルート診断'+(/^https?:$/.test(url.protocol)?'\n'+url.href:'');
+}
+function showResult() {
+  const input=score('i'), output=score('o'), key=input.code+output.code;
+  const [number,name,...tips]=types[key];
+  $('.tag').textContent='RESULT  /  TYPE '+number;
+  $('.type-title').classList.toggle('long',key==='wv');
+  $('.type-title').innerHTML='<span>'+name+'</span><span>タイプ</span>';
+  $('.route').textContent=route(key);
+  $('.scores').innerHTML=[input,output].map(({code,count},n)=>
+    '<div class="score"><span>'+(n?'説明':'理解')+'：'+(code==='v'?'イメージ':'言葉')+'寄り</span><span class="bars" aria-hidden="true">'+[1,2,3].map(i=>'<i class="'+(i<=count?'on':'')+'"></i>').join('')+'</span><span class="num">'+count+'/3</span></div>').join('');
+  function cell(k) {
+    const [id,title]=types[k];
+    return '<div class="cell'+(key===k?' active" aria-current="true':'')+'"><div class="mono">'+id+'<span class="symbols" aria-hidden="true" data-in="'+k[0]+'" data-out="'+k[1]+'"><i></i></span></div><span>'+title+'<br>タイプ</span></div>';
+  }
+  $('.grid').innerHTML='<span></span><span class="axis">図で説明</span><span class="axis">言葉で説明</span><span class="axis row-label">図で理解</span>'+cell('vv')+cell('vw')+'<span class="axis row-label">言葉で理解</span>'+cell('wv')+cell('ww');
+  $('.tips').innerHTML=labels.map((title,n)=>'<article class="tip"><h3>'+title+'</h3><p>'+tips[n]+'</p></article>').join('');
+  shareText=formatShare(key,location);
+  $('#share').href='https://x.com/intent/tweet?text='+encodeURIComponent(shareText);
+  clearTimeout(copyTimer);
+  $('#copy').textContent='結果テキストをコピー';
+  $('.manual').hidden=true;
+  display('result');
+}
+$('#copy').onclick=async()=>{
+  const text=shareText, area=$('.manual');
+  let ok=false;
+  try {await navigator.clipboard.writeText(text);ok=true}
+  catch {
+    area.value=text;area.hidden=false;area.focus({preventScroll:true});area.select();
+    try {ok=document.execCommand('copy')} catch {}
+    if(ok){area.hidden=true;$('#copy').focus({preventScroll:true})}
+  }
+  if(text!==shareText) return;
+  clearTimeout(copyTimer);
+  $('#copy').textContent=ok?'コピーしました':'選択した文をコピーしてください';
+  if(ok) copyTimer=setTimeout(()=>$('#copy').textContent='結果テキストをコピー',2400);
+};
+$('.comparison').innerHTML=Object.entries(types).map(([key,[num,name,tip]])=>
+  '<article class="item"><h3><span class="mono">'+num+'</span>'+name+'タイプ</h3><b>'+route(key)+'</b><p>'+tip+'</p></article>').join('');
+function toggleList(button) {
+  const panel=$('#types'), open=panel.hidden;
+  trigger=button;
+  panel.hidden=!open;
+  button.setAttribute('aria-expanded',open);
+  if(button.id==='compare') button.textContent=open?'一覧を閉じる':'4タイプ一覧を見る';
+  else $('#preview span').textContent=open?'一覧を閉じる':'4タイプ一覧を先に見る';
+  if(open){$('#types h2').focus({preventScroll:true});panel.scrollIntoView({block:'nearest'})}
+  else button.focus();
+}
+for(const button of [$('#preview'),$('#compare')]) button.onclick=()=>toggleList(button);
+$('#close').onclick=()=>toggleList(trigger);
+
+// Two parallel and two crossing paths connect the visual and verbal marks.
+const canvas=$('canvas');
+function draw() {
+  const {width:w,height:h}=canvas.getBoundingClientRect();
+  if(!w||!h) return;
+  const scale=window.devicePixelRatio||1;
+  canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+  const ctx=canvas.getContext('2d');
+  ctx.scale(scale,scale);
+  const r=Math.min(w*.095,h*.16), y1=h*.265, y2=h*.735, a=r+2, b=w-a;
+  const lime='#D9F94E', white='#F6F4EE', black='#121316';
+  const start=a+r*1.34, end=b-r*1.34;
+  function path(y,z,color,under=false){
+    const mid=(end-start)*.46;
+    ctx.beginPath();ctx.moveTo(start,y);
+    ctx.bezierCurveTo(start+mid,y,end-mid,z,end,z);
+    if(under){ctx.lineWidth=10;ctx.strokeStyle=black;ctx.stroke()}
+    ctx.strokeStyle=color;ctx.lineWidth=Math.max(1.7,w*.0055);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(end-8,z-5);ctx.lineTo(end,z);ctx.lineTo(end-8,z+5);ctx.stroke();
+  }
+  path(y1,y1,lime);path(y2,y2,white);
+  path(y2-r*.41,y1+r*.41,white);path(y1+r*.41,y2-r*.41,lime,true);
+  for(const x of [a,b]){
+    ctx.fillStyle=lime;ctx.beginPath();ctx.arc(x,y1,r,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=white;
+    for(const i of [-1,0,1]) ctx.fillRect(x-r,y2+(i*.6-.16)*r,r*2,r*.32);
+  }
+}
+new ResizeObserver(draw).observe(canvas);
+</script>
+</body>
+</html>
