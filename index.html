@@ -314,6 +314,7 @@ function restart() {
   clearTimeout(copyTimer);
   $('#share').removeAttribute('href');
   $('.manual').value='';
+  if(location.search.startsWith('?done=')) try { history.replaceState(null,'',location.pathname); } catch {}
   showQuestion();
 }
 $('#again').onclick=$('#start').onclick=restart;
@@ -324,7 +325,8 @@ function score(axis) {
   return {code:images>=2?'v':'w',count:Math.max(images,3-images)};
 }
 function formatShare(key,url) {
-  return '私は「'+types[key][1]+'タイプ」！\n'+route(key)+'。'+types[key][5]+'\n#思考ルート診断'+(/^https?:$/.test(url.protocol)?'\n'+url.href:'');
+  const cleanUrl=/^https?:$/.test(url.protocol)?'\n'+url.origin+url.pathname:'';
+  return '私は「'+types[key][1]+'タイプ」！\n'+route(key)+'。'+types[key][5]+'\n#思考ルート診断'+cleanUrl;
 }
 function showResult() {
   const input=score('i'), output=score('o'), key=input.code+output.code;
@@ -346,6 +348,9 @@ function showResult() {
   clearTimeout(copyTimer);
   $('#copy').textContent='結果テキストをコピー';
   $('.manual').hidden=true;
+  if(/^https?:$/.test(location.protocol) && location.search!=='?done='+key) {
+    try { history.pushState({done:key},'',location.pathname+'?done='+key); } catch {}
+  }
   display('result');
 }
 $('#copy').onclick=async()=>{
@@ -407,5 +412,6 @@ function draw() {
 }
 new ResizeObserver(draw).observe(canvas);
 </script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d1d2c61fff654a06a13dbee682fe1004"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
